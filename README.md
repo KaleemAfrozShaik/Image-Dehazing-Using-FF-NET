@@ -1,130 +1,66 @@
-##  [FFA-Net: Feature Fusion Attention Network for Single Image Dehazing](https://arxiv.org/abs/1911.07559) (AAAI 2020)
- Official implementation.
+# Image Dehazing using FFA-Net
 
----
+This project implements a robust **Image Dehazing** pipeline powered by the [FFA-Net (Feature Fusion Attention Network)](https://arxiv.org/abs/1911.07559) architecture, paired with a modern, user-friendly **FastAPI Web Interface**. It allows users to easily upload hazy images and instantly receive clear, dehazed results!
 
-### Dependencies and Installation
+## ✨ Features
 
-* python3
-* PyTorch>=1.0
-* NVIDIA GPU+CUDA
-* numpy
-* matplotlib
-* tensorboardX(optional)
+- **Deep Learning Powered**: Utilizes the state-of-the-art FFA-Net model for highly accurate single-image dehazing.
+- **FastAPI Backend**: Asynchronous, blazing-fast API for processing images locally.
+- **Interactive Web UI**: A beautiful, drag-and-drop frontend to process images without messing with command line scripts.
+- **Real-Time Metrics Analysis**: Optionally upload a *Ground Truth (Clean)* image to calculate and compare **PSNR** & **SSIM** scores between the original hazy image and the newly AI-dehazed output directly in the UI!
 
-### Datasets Preparation
+## ⚙️ Installation & Setup
 
-Dataset website:[RESIDE](https://sites.google.com/view/reside-dehaze-datasets/) ; Paper arXiv version:[[RESIDE: A Benchmark for Single Image Dehazing](https://www.google.com/url?q=https%3A%2F%2Farxiv.org%2Fpdf%2F1712.04143.pdf&sa=D&sntz=1&usg=AFQjCNHzdt3kMDsvuJ7Ef6R4ev59OFeRYA)]
+### Prerequisites
+- Python 3.8+
+- PyTorch >= 1.0 (with CUDA support highly recommended for GPU acceleration)
 
-<details>
-<summary> FILE STRUCTURE </summary>
+### Set Up
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/KaleemAfrozShaik/Image-Dehazing-using-FF-NET.git
+   cd Image-Dehazing-using-FF-NET
+   ```
 
-```
-    FFA-Net
-    |-- README.md
-    |-- net
-    |-- data
-        |-- RESIDE
-            |-- ITS
-                |-- hazy
-                    |-- *.png
-                |-- clear
-                    |-- *.png
-            |-- OTS 
-                |-- hazy
-                    |-- *.jpg
-                |-- clear
-                    |-- *.jpg
-            |-- SOTS
-                |-- indoor
-                    |-- hazy
-                        |-- *.png
-                    |-- clear
-                        |-- *.png
-                |-- outdoor
-                    |-- hazy
-                        |-- *.jpg
-                    |-- clear
-                        |-- *.png
-```
-</details>
-
-
-### Metrics update
-|Methods|Indoor(PSNR/SSIM)|Outdoor(PSNR/SSIM)|
-|-|-|-|
-|DCP|16.62/0.8179|19.13/0.8148|
-|AOD-Net|19.06/0.8504|20.29/0.8765|
-|DehazeNet|21.14/0.8472|22.46/0.8514|
-|GFN|22.30/0.8800|21.55/0.8444|
-|GCANet|30.23/0.9800|-/-|
-|Ours|36.39/0.9886|33.57/0.9840|
-### Usage
-
-#### Web Interface (FastAPI) [NEW]
-
-We have added a modern, web-based interface for easy inference directly from your browser!
-
-**Features:**
-- Drag-and-drop hazy image upload
-- **Metrics Calculation**: Optionally upload a **Clean Image** (Ground Truth) to automatically calculate and display PSNR and SSIM, comparing **Before** and **After** right in your browser!
-- Fast, asynchronous processing using Uvicorn.
-
-**How to Run:**
-1. Install requirements:
-   ```shell
+2. **Install dependencies**
+   ```bash
    pip install -r requirements.txt
    ```
-2. Start the FastAPI server:
-   ```shell
-   python3 -m uvicorn app:app --reload
-   ```
-3. Open your browser and navigate to `http://127.0.0.1:8000` to access the Dehazing UI.
 
-#### Train
+3. **Pre-Trained Models**
+   The application expects the pre-trained weights to be located in `net/trained_models/ots_train_ffa_3_19.pk`.
 
-*Remove annotation from [main.py](net/main.py) if you want to use `tensorboard` or view `intermediate predictions`*
+## 🚀 Usage 
 
-*If you have more computing resources, expanding `bs`, `crop_size`, `gps`, `blocks` will lead to better results*
-
-train network on `ITS` dataset
-
- ```shell
- python main.py --net='ffa' --crop --crop_size=240 --blocks=19 --gps=3 --bs=2 --lr=0.0001 --trainset='its_train' --testset='its_test' --steps=500000 --eval_step=5000
- ```
-
-
-train network on `OTS` dataset
-
-
- ```shell
- python main.py --net='ffa' --crop --crop_size=240 --blocks=19 --gps=3 --bs=2 --lr=0.0001 --trainset='ots_train' --testset='ots_test' --steps=1000000 --eval_step=5000
- ```
-
-
-#### Test
-
-Trained_models are available at baidudrive: https://pan.baidu.com/s/1-pgSXN6-NXLzmTp21L_qIg with code: `4gat`
-
-or google drive: https://drive.google.com/drive/folders/19_lSUPrpLDZl9AyewhHBsHidZEpTMIV5?usp=sharing
-*Put  models in the `net/trained_models/`folder.*
-
-*Put your images in `net/test_imgs/`*
-
- ```shell
- python test.py --task='its or ots' --test_imgs='test_imgs'
+### Starting the Web Server (Recommended)
+Run the FastAPI application with Uvicorn:
+```bash
+python3 -m uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 ```
-#### Samples
 
-<p align='center'>
-<img src="fig/1400_2.png" height="306px" width='413px'> 
-<img src='fig/1400_2_FFA.png' height="306px" width='413px' >
+Then, open your web browser and navigate to: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
 
-</div>
+### CLI Usage (Training & Testing Original Scripts)
+For academic research, batch inference, or training the model from scratch on the ITS/OTS dataset, you can still use the original CLI scripts:
 
-<p align='center'>
-<img src='fig/0099_0.9_0.16.jpg' height="606px" width='413px'> 
-<img src='fig/0099_0_FFA.png' height="606px" width='413px' >
+**Evaluate via CLI:**
+```bash
+python net/test.py --task='ots' --test_imgs='test_imgs'
+```
+**Train via CLI:**
+```bash
+python net/main.py --net='ffa' --crop --crop_size=240 --blocks=19 --gps=3 --bs=2 --lr=0.0001 --trainset='ots_train' --testset='ots_test' --steps=1000000
+```
 
-</div>
+## 📊 Sample Results 
 
+Here is a visual estimation of the FFA-Net restoration performance.
+
+| Original Hazy | Dehazed (FFA-Net) |
+|:---:|:---:|
+| <img src="fig/1400_2.png" width="300px"> | <img src="fig/1400_2_FFA.png" width="300px"> |
+| <img src="fig/0099_0.9_0.16.jpg" width="300px"> | <img src="fig/0099_0_FFA.png" width="300px"> |
+
+## 📚 Acknowledgements 
+This repository builds upon and utilizes logic from the official PyTorch implementation of the AAAI 2020 paper:  
+*[FFA-Net: Feature Fusion Attention Network for Single Image Dehazing](https://arxiv.org/abs/1911.07559)*.
